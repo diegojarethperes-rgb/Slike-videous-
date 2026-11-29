@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slike - Tu Plataforma de Videos</title>
+<style>
+/* =========================================
+   ESTILOS GLOBALES Y VARIABLES
+   ========================================= */
+:root {
+  --bg-dark: #0f0f0f;
+  --bg-card: #1a1a1a;
+  --bg-hover: #272727;
+  --primary: #ff6b35; /* Naranja Slike */
+  --gold: #d4af37;    /* Dorado Fundador/Artista */
+  --text-main: #ffffff;
+  --text-sec: #aaaaaa;
+  --danger: #ff4e45;
+  --success: #4caf50;
+}
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+body { background: var(--bg-dark); color: var(--text-main); min-height:100vh; overflow-x:hidden; }
+button { cursor:pointer; border:none; font-family:inherit; transition:0.2s; }
+input, select, textarea { font-family:inherit; }
+a { text-decoration:none; color:inherit; }
+
+/* UTILIDADES */
+.hidden { display:none !important; }
+.flex-center { display:flex; align-items:center; justify-content:center; }
+.badge { font-size:11px; padding:2px 6px; border-radius:8px; display:inline-flex; align-items:center; gap:4px; }
+.badge-verified { background:var(--primary); color:#fff; }
+.badge-artist { background:var(--gold); color:#000; }
+.badge-founder { background:linear-gradient(45deg,var(--gold),var(--primary)); color:#fff; }
+.btn { padding:8px 16px; border-radius:4px; font-weight:bold; font-size:14px; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-gold { background:var(--gold); color:#000; }
+.btn-danger { background:var(--danger); color:#fff; }
+.btn-gray { background:#333; color:#fff; }
+
+/* =========================================
+   LAYOUT PRINCIPAL (HEADER + SIDEBAR)
+   ========================================= */
+.app-container { display:flex; flex-direction:column; height:100vh; }
+header { 
+  display:flex; align-items:center; justify-content:space-between; 
+  padding:10px 24px; background:var(--bg-dark); border-bottom:1px solid #2a2a2a; 
+  position:sticky; top:0; z-index:100; height:60px;
+}
+.logo { font-size:22px; font-weight:bold; color:var(--primary); display:flex; align-items:center; gap:5px; cursor:pointer; }
+.logo span { color:#fff; }
+.search-bar { flex:0.4; display:flex; }
+.search-bar input { width:100%; padding:8px 16px; background:#121212; border:1px solid #303030; border-radius:20px 0 0 20px; color:#fff; outline:none; }
+.search-bar button { background:#222; border:1px solid #303030; border-left:none; padding:0 20px; border-radius:0 20px 20px 0; color:#aaa; }
+
+.main-layout { display:flex; flex:1; overflow:hidden; }
+.sidebar { width:240px; background:var(--bg-dark); padding:10px 0; overflow-y:auto; border-right:1px solid #2a2a2a; }
+.nav-item { padding:12px 24px; color:var(--text-sec); cursor:pointer; display:flex; align-items:center; gap:12px; font-size:14px; }
+.nav-item:hover { background:var(--bg-hover); color:#fff; border-radius:10px; margin:0 10px; }
+.nav-item.active { background:var(--bg-hover); color:var(--primary); font-weight:bold; margin:0 10px; border-radius:10px; }
+
+.content-area { flex:1; overflow-y:auto; padding:24px; position:relative; }
+
+/* =========================================
+   VISTAS (HOME, CANAL, SHORTS, STUDIO, ADMIN)
+   ========================================= */
+.view-section { display:none; animation: fadeIn 0.3s ease; }
+.view-section.active { display:block; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+/* GRID DE VIDEOS (HOME) */
+.video-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:20px; }
+.video-card { cursor:pointer; }
+.thumbnail { width:100%; aspect-ratio:16/9; background:#222; border-radius:12px; overflow:hidden; position:relative; }
+.thumbnail img { width:100%; height:100%; object-fit:cover; }
+.video-info { display:flex; gap:12px; margin-top:12px; }
+.video-info img { width:36px; height:36px; border-radius:50%; }
+.video-details h3 { font-size:15px; line-height:1.4; margin-bottom:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.video-details p { color:var(--text-sec); font-size:13px; }
+
+/* PERFIL / CANAL */
+.channel-banner { height:200px; background:linear-gradient(135deg, #1a1a1a, var(--primary)); border-radius:12px; margin-bottom:-50px; }
+.channel-header { display:flex; align-items:flex-end; gap:20px; padding:0 20px 20px; border-bottom:1px solid #2a2a2a; }
+.channel-avatar { width:100px; height:100px; border-radius:50%; border:4px solid var(--bg-dark); object-fit:cover; }
+.channel-meta h1 { font-size:24px; display:flex; align-items:center; gap:8px; }
+.channel-tabs { display:flex; gap:30px; padding:15px 20px; border-bottom:1px solid #2a2a2a; margin-bottom:20px; }
+.tab { color:var(--text-sec); cursor:pointer; padding-bottom:10px; border-bottom:3px solid transparent; font-weight:bold; }
+.tab.active { color:#fff; border-color:#fff; }
+
+/* SHORTS VIEW */
+.shorts-container { height:calc(100vh - 60px); overflow-y:scroll; scroll-snap-type:y mandatory; display:flex; flex-direction:column; align-items:center; }
+.short-item { height:100%; width:100%; max-width:450px; scroll-snap-align:start; position:relative; background:#000; display:flex; align-items:center; justify-content:center; border-radius:12px; margin:10px 0; overflow:hidden; }
+.short-overlay { position:absolute; bottom:20px; left:20px; right:60px; z-index:2; }
+.short-actions { position:absolute; right:10px; bottom:80px; display:flex; flex-direction:column; gap:20px; align-items:center; z-index:2; }
+.short-action-btn { background:rgba(0,0,0,0.6); width:45px; height:45px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; color:#fff; }
+.short-progress { position:absolute; bottom:0; left:0; height:3px; background:var(--primary); width:0%; transition:width 0.1s linear; }
+
+/* STUDIO & UPLOAD */
+.studio-grid { display:grid; grid-template-columns:2fr 1fr; gap:30px; }
+.upload-zone { border:2px dashed #333; border-radius:12px; padding:60px; text-align:center; cursor:pointer; transition:0.2s; }
+.upload-zone:hover { border-color:var(--primary); background:#1a1a1a; }
+.preview-frame { width:100%; aspect-ratio:9/16; background:#000; border-radius:12px; overflow:hidden; margin-top:20px; }
+.preview-frame video { width:100%; height:100%; object-fit:cover; }
+
+/* LIVE STREAMING */
+.live-preview { width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; position:relative; }
+.live-badge { position:absolute; top:15px; left:15px; background:var(--danger); color:#fff; padding:4px 10px; border-radius:4px; font-weight:bold; font-size:12px; animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+
+/* ADMIN PANEL */
+.admin-stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; margin-bottom:30px; }
+.stat-card { background:var(--bg-card); padding:20px; border-radius:8px; border:1px solid #2a2a2a; }
+.stat-card h4 { color:var(--text-sec); font-size:13px; margin-bottom:8px; }
+.stat-card .num { font-size:28px; font-weight:bold; color:var(--gold); }
+.mod-row { display:flex; align-items:center; gap:15px; background:var(--bg-card); padding:15px; border-radius:8px; margin-bottom:10px; border:1px solid #2a2a2a; }
+.mod-row img { width:40px; height:40px; border-radius:50%; }
+.mod-controls { display:flex; gap:10px; margin-top:15px; flex-wrap:wrap; }
+
+/* MODALS & OVERLAYS */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:1000; display:none; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal-box { background:var(--bg-card); padding:30px; border-radius:12px; width:400px; border:1px solid #333; position:relative; }
+.modal-box h2 { margin-bottom:20px; text-align:center; }
+.modal-box input { width:100%; padding:12px; margin-bottom:15px; background:#0f0f0f; border:1px solid #333; border-radius:6px; color:#fff; }
+.close-modal { position:absolute; top:15px; right:20px; color:#aaa; cursor:pointer; font-size:20px; }
+
+.global-notif { 
+  position:fixed; top:0; left:0; right:0; background:var(--bg-card); border-bottom:2px solid var(--primary); 
+  padding:12px 24px; z-index:2000; display:none; align-items:center; gap:12px; transform:translateY(-100%); transition:0.3s; 
+}
+.global-notif.show { display:flex; transform:translateY(0); }
+
+/* COMMENTS SECTION */
+.comments-section { margin-top:30px; border-top:1px solid #2a2a2a; padding-top:20px; }
+.comment-input { display:flex; gap:12px; margin-bottom:20px; }
+.comment-input img { width:40px; height:40px; border-radius:50%; }
+.comment-input input { flex:1; background:transparent; border:none; border-bottom:1px solid #333; color:#fff; padding:8px; }
+.comment-item { margin-bottom:15px; }
+.comment-header { display:flex; gap:10px; margin-bottom:6px; }
+.comment-header img { width:32px; height:32px; border-radius:50%; }
+.comment-text { padding-left:42px; font-size:14px; line-height:1.4; }
+.comment-actions { padding-left:42px; display:flex; gap:15px; margin-top:6px; color:var(--text-sec); font-size:12px; }
+
+/* DROPDOWN MENU */
+.user-dropdown { position:absolute; top:60px; right:24px; background:var(--bg-card); border:1px solid #333; border-radius:8px; width:200px; display:none; z-index:150; overflow:hidden; }
+.user-dropdown.open { display:block; }
+.dropdown-item { padding:12px 16px; cursor:pointer; font-size:14px; display:flex; align-items:center; gap:10px; }
+.dropdown-item:hover { background:var(--bg-hover); }
+</style>
+</head>
+<body>
+
+<!-- NOTIFICACIÓN GLOBAL -->
+<div id="globalNotif" class="global-notif">
+  <img id="notifImg" src="" style="width:32px;height:32px;border-radius:50%;">
+  <b id="notifName"></b> <span id="notifBadge" class="badge"></span>
+  <span style="color:#888;margin:0 5px;">·</span>
+  <span id="notifText"></span>
+</div>
+
+<!-- APP CONTAINER -->
+<div class="app-container">
+  <!-- HEADER -->
+  <header>
+    <div class="logo" onclick="navTo('home')">▶ <span>Slike</span></div>
+    <div class="search-bar"><input type="text" placeholder="Buscar"><button>🔍</button></div>
+    <div style="display:flex;align-items:center;gap:15px;">
+      <button id="btnLoginHeader" class="btn btn-primary" onclick="openModal('loginModal')">Iniciar Sesión</button>
+      <img id="headerAvatar" class="hidden" src="" style="width:32px;height:32px;border-radius:50%;cursor:pointer;" onclick="toggleDropdown()">
+      <div id="userDropdown" class="user-dropdown">
+        <div class="dropdown-item" onclick="navTo('studio')">🎨 Personalizar Canal</div>
+        <div class="dropdown-item" onclick="navTo('envivo')">🔴 Sala de En Vivo</div>
+        <div class="dropdown-item" onclick="logout()">🚪 Cerrar Sesión</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="nav-item active" onclick="navTo('home')" data-target="home">🏠 Inicio</div>
+      <div class="nav-item" onclick="navTo('shorts')" data-target="shorts">⚡ Shorts</div>
+      <div class="nav-item" onclick="navTo('studio')" data-target="studio">🎬 Studio</div>
+      <div class="nav-item" onclick="navTo('envivo')" data-target="envivo">📡 En Vivo</div>
+      <div class="nav-item" onclick="navTo('canal')" data-target="canal">👤 Mi Canal</div>
+      <div style="margin-top:20px;border-top:1px solid #2a2a2a;padding-top:10px;">
+        <div class="nav-item" onclick="openAdminCheck()" style="color:var(--gold);">👑 Panel Fundador</div>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main class="content-area">
+      
+      <!-- VISTA: HOME -->
+      <section id="view-home" class="view-section active">
+        <h2 style="margin-bottom:20px;">Recomendados para ti</h2>
+        <div class="video-grid" id="homeGrid"></div>
+        
+        <!-- COMENTARIOS (Simulados en Home para demo) -->
+        <div class="comments-section">
+          <h3>Comentarios recientes</h3>
+          <div class="comment-input">
+            <img id="commentAvatar" src="https://i.pravatar.cc/100?img=33">
+            <input type="text" id="commentInput" placeholder="Agrega un comentario..." onkeypress="if(event.key==='Enter')addComment()">
+          </div>
+          <div id="commentsList"></div>
+        </div>
+      </section>
+
+      <!-- VISTA: SHORTS -->
+      <section id="view-shorts" class="view-section">
+        <div class="shorts-container" id="shortsFeed"></div>
+      </section>
+
+      <!-- VISTA: CANAL -->
+      <section id="view-canal" class="view-section">
+        <div class="channel-banner"></div>
+        <div class="channel-header">
+          <img id="chanAvatar" class="channel-avatar" src="">
+          <div class="channel-meta">
+            <h1 id="chanName">Usuario <span id="chanBadge"></span></h1>
+            <p style="color:var(--text-sec);">@usuario · 0 suscriptores</p>
+            <p id="chanDesc" style="color:var(--text-sec); margin-top:5px; font-size:14px;"></p>
+          </div>
+          <button class="btn btn-primary" style="margin-left:auto;">Editar Canal</button>
+        </div>
+        <div class="channel-tabs">
+          <div class="tab active">Videos</div>
+          <div class="tab">Shorts</div>
+          <div class="tab">En Vivo</div>
+          <div class="tab">Seguidores</div>
+        </div>
+        <div class="video-grid" id="channelVideos"></div>
+      </section>
+
+      <!-- VISTA: STUDIO (SUBIR SHORTS) -->
+      <section id="view-studio" class="view-section">
+        <h2 style="margin-bottom:20px;">Subir Short (Máx 6 min)</h2>
+        <div class="studio-grid">
+          <div>
+            <div class="upload-zone" onclick="document.getElementById('shortFile').click()">
+              <div style="font-size:40px;margin-bottom:10px;">📁</div>
+              <h3>Seleccionar Video Vertical</h3>
+              <p style="color:var(--text-sec);">Formato 9:16. Duración máxima: 6 minutos.</p>
+              <input type="file" id="shortFile" accept="video/*" class="hidden" onchange="validateShort(this)">
+            </div>
+            <div id="shortPreviewArea" class="hidden">
+              <div class="preview-frame"><video id="shortVid" controls></video></div>
+              <p id="shortStatus" style="margin-top:10px;font-weight:bold;"></p>
+              <button class="btn btn-primary" id="btnPubShort" disabled style="margin-top:10px;">Publicar Short</button>
+            </div>
+          </div>
+          <div style="background:var(--bg-card);padding:20px;border-radius:12px;">
+            <h3>Detalles</h3>
+            <div style="margin-top:15px;">
+              <label style="color:var(--text-sec);font-size:13px;">Título</label>
+              <input type="text" style="width:100%;padding:10px;background:#0f0f0f;border:1px solid #333;border-radius:6px;color:#fff;margin-top:5px;" placeholder="Título del Short">
+            </div>
+            <div style="margin-top:15px;">
+              <label style="color:var(--text-sec);font-size:13px;">Descripción</label>
+              <textarea style="width:100%;padding:10px;background:#0f0f0f;border:1px solid #333;border-radius:6px;color:#fff;margin-top:5px;height:80px;" placeholder="Describe tu contenido..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: EN VIVO -->
+      <section id="view-envivo" class="view-section">
+        <h2 style="margin-bottom:20px;">Sala de Control - En Vivo</h2>
+        <div class="studio-grid">
+          <div>
+            <div class="live-preview">
+              <video id="liveVid" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+              <div id="liveIndicator" class="live-badge hidden">🔴 EN VIVO</div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:15px;">
+              <button class="btn btn-primary" onclick="startCam()">🎥 Cámara</button>
+              <button class="btn btn-gray" onclick="startScreen()">🖥️ Pantalla</button>
+              <button id="btnGoLive" class="btn btn-danger" onclick="toggleLive()">🔴 INICIAR</button>
+            </div>
+          </div>
+          <div style="background:var(--bg-card);padding:20px;border-radius:12px;display:flex;flex-direction:column;">
+            <h3>Configuración</h3>
+            <input type="text" value="Transmisión de prueba Slike" style="width:100%;padding:10px;background:#0f0f0f;border:1px solid #333;border-radius:6px;color:#fff;margin:15px 0;">
+            <div style="flex:1;background:#0f0f0f;border-radius:6px;padding:10px;overflow-y:auto;margin-top:10px;" id="liveChat">
+              <p style="color:var(--text-sec);font-size:13px;"><b>SlikeBot:</b> Bienvenido a la sala de control.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: ADMIN PANEL -->
+      <section id="view-admin" class="view-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <h2 style="color:var(--gold);">👑 Panel de Fundador</h2>
+          <button class="btn btn-gray" onclick="navTo('home')">Salir del Panel</button>
+        </div>
+        
+        <div class="admin-stats">
+          <div class="stat-card"><h4>Usuarios Activos</h4><div class="num">142,583</div></div>
+          <div class="stat-card"><h4>Cuentas Verificadas</h4><div class="num">89,412</div></div>
+          <div class="stat-card"><h4>Reportes Pendientes</h4><div class="num" style="color:var(--danger);">1,204</div></div>
+        </div>
+
+        <div style="background:var(--bg-card);padding:20px;border-radius:12px;margin-bottom:20px;">
+          <h3 style="margin-bottom:15px;">🛡️ Moderación de Cuentas</h3>
+          <div style="display:flex;gap:10px;margin-bottom:20px;">
+            <input type="text" id="adminSearch" placeholder="Buscar usuario (@handle)" style="flex:1;padding:10px;background:#0f0f0f;border:1px solid #333;border-radius:6px;color:#fff;">
+            <button class="btn btn-primary" onclick="adminSearchUser()">Buscar</button>
+          </div>
+          
+          <div id="adminResult" class="hidden">
+            <div class="mod-row">
+              <img id="admResImg" src="">
+              <div style="flex:1;">
+                <h4 id="admResName"></h4>
+                <p style="color:var(--text-sec);font-size:13px;" id="admResHandle"></p>
+              </div>
+              <span id="admResStatus" class="badge" style="background:var(--success);color:#fff;padding:5px 10px;">ACTIVO</span>
+            </div>
+            
+            <div style="display:grid;grid-template-columns:1fr 2fr;gap:15px;margin-bottom:15px;">
+              <div>
+                <label style="color:var(--text-sec);font-size:12px;">Días de Suspensión</label>
+                <input type="number" id="admDays" value="7" style="width:100%;padding:8px;background:#0f0f0f;border:1px solid #333;border-radius:4px;color:#fff;margin-top:5px;">
+              </div>
+              <div>
+                <label style="color:var(--text-sec);font-size:12px;">Motivo</label>
+                <input type="text" id="admReason" value="Violación de normas" style="width:100%;padding:8px;background:#0f0f0f;border:1px solid #333;border-radius:4px;color:#fff;margin-top:5px;">
+              </div>
+            </div>
+
+            <div class="mod-controls">
+              <button class="btn btn-primary" onclick="admAction('suspend')">⏸ Suspender</button>
+              <button class="btn btn-danger" onclick="admAction('ban')">🚫 Banear</button>
+              <button class="btn btn-gray" onclick="admAction('unsuspend')">↩ Cancelar Susp.</button>
+              <button class="btn btn-danger" style="background:#8b0000;" onclick="admAction('delete')">🗑 Eliminar Cuenta</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-card);padding:20px;border-radius:12px;">
+          <h3 style="margin-bottom:15px;">🏅 Gestión de Insignias</h3>
+          <div style="display:flex;gap:10px;margin-bottom:15px;">
+            <input type="text" id="badgeSearch" placeholder="Buscar canal para insignia" style="flex:1;padding:10px;background:#0f0f0f;border:1px solid #333;border-radius:6px;color:#fff;">
+            <button class="btn btn-gold" onclick="adminBadgeSearch()">Buscar</button>
+          </div>
+          <div id="badgeResult" class="hidden mod-controls">
+            <button class="btn btn-primary" onclick="setBadge('verified')">✓ Verificado</button>
+            <button class="btn btn-gold" onclick="setBadge('artist')">🎵 Artista</button>
+            <button class="btn btn-danger" style="background:#8b0000;" onclick="setBadge('founder')">👑 Fundador</button>
+            <button class="btn btn-gray" onclick="setBadge('none')">❌ Quitar Insignia</button>
+          </div>
+        </div>
+        
+        <div style="background:var(--bg-card);padding:20px;border-radius:12px;margin-top:20px;">
+           <h3 style="margin-bottom:15px;">📢 Mensaje Global</h3>
+           <textarea id="globalMsgInput" style="width:100%;padding:10px;background:#0f0f0f;border:1px solid #333;border-radius:6px;color:#fff;height:60px;" placeholder="Escribe el mensaje global..."></textarea>
+           <button class="btn btn-primary" style="margin-top:10px;" onclick="sendGlobalMsg()">Enviar a todos (15s)</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL LOGIN -->
+<div id="loginModal" class="modal-overlay">
+  <div class="modal-box">
+    <span class="close-modal" onclick="closeModal('loginModal')">✕</span>
+    <h2>Iniciar Sesión</h2>
+    <input type="email" id="loginEmail" placeholder="Correo electrónico">
+    <input type="password" id="loginPass" placeholder="Contraseña">
+    <button class="btn btn-primary" style="width:100%;padding:12px;" onclick="performLogin()">Entrar</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   BASE DE DATOS SIMULADA (LOCALSTORAGE)
+   ============================================================ */
+const DB_KEY = 'slike_db_v1';
+let db = JSON.parse(localStorage.getItem(DB_KEY)) || {
+  users: [
+    { handle:"@techmaster", name:"TechMaster", email:"tech@slike.com", pass:"123", img:"https://i.pravatar.cc/100?img=3", badge:"verified", role:"", status:"active", suspEnd:0 },
+    { handle:"@kairobeats", name:"Kairo Beats", email:"kairo@slike.com", pass:"123", img:"https://i.pravatar.cc/100?img=8", badge:"artist", role:"", status:"active", suspEnd:0 },
+    { handle:"@gamerzone", name:"GamerZone", email:"gamer@slike.com", pass:"123", img:"https://i.pravatar.cc/100?img=15", badge:"", role:"", status:"active", suspEnd:0 }
+  ],
+  comments: [
+    { user:"Carlos M.", img:"https://i.pravatar.cc/100?img=12", text:"¡Qué buena plataforma! 🔥", time:"Hace 2h" },
+    { user:"Lucía F.", img:"https://i.pravatar.cc/100?img=5", text:"Los shorts están increíbles", time:"Hace 5h" }
+  ],
+  currentUser: null
+};
+
+function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+// Credenciales Fundador
+const ADMIN_EMAIL = "diegojarethperes@gmail.com";
+const ADMIN_PASS = "01004455x"; 
+
+/* ============================================================
+   NAVEGACIÓN Y UI
+   ============================================================ */
+function navTo(viewId) {
+  document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  
+  const target = document.getElementById('view-' + viewId);
+  if(target) target.classList.add('active');
+  
+  const navItem = document.querySelector(`.nav-item[data-target="${viewId}"]`);
+  if(navItem) navItem.classList.add('active');
+  
+  // Renderizar contenido específico al entrar
+  if(viewId === 'home') renderHome();
+  if(viewId === 'shorts') renderShorts();
+  if(viewId === 'canal') renderChannel();
+  
+  document.getElementById('userDropdown').classList.remove('open');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function toggleDropdown() { document.getElementById('userDropdown').classList.toggle('open'); }
+
+/* ============================================================
+   AUTENTICACIÓN
+   ============================================================ */
+function performLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  
+  // Verificar suspensión antes de login
+  const existingUser = db.users.find(u => u.email === email);
+  if(existingUser && existingUser.status === 'suspended' && Date.now() < existingUser.suspEnd) {
+    const daysLeft = Math.ceil((existingUser.suspEnd - Date.now()) / (1000*60*60*24));
+    alert(`⚠️ CUENTA SUSPENDIDA\nTiempo restante: ${daysLeft} días\nMotivo: Violación de normas`);
+    return;
+  }
+  if(existingUser && existingUser.status === 'banned') {
+    alert("🚫 Esta cuenta ha sido baneada permanentemente.");
+    return;
+  }
+
+  if(email && pass) {
+    db.currentUser = { email, name: email.split('@')[0], img: `https://i.pravatar.cc/100?u=${email}`, badge: "" };
+    saveDB();
+    updateUIAuth();
+    closeModal('loginModal');
+    navTo('home');
+  }
+}
+
+function logout() {
+  db.currentUser = null;
+  saveDB();
+  updateUIAuth();
+  navTo('home');
+}
+
+function updateUIAuth() {
+  const btn = document.getElementById('btnLoginHeader');
+  const av = document.getElementById('headerAvatar');
+  const commAv = document.getElementById('commentAvatar');
+  
+  if(db.currentUser) {
+    btn.classList.add('hidden');
+    av.classList.remove('hidden');
+    av.src = db.currentUser.img;
+    commAv.src = db.currentUser.img;
+  } else {
+    btn.classList.remove('hidden');
+    av.classList.add('hidden');
+  }
+}
+
+/* ============================================================
+   RENDERIZADO DE VISTAS
+   ============================================================ */
+function renderHome() {
+  const grid = document.getElementById('homeGrid');
+  grid.innerHTML = db.users.map(u => `
+    <div class="video-card" onclick="navTo('canal')">
+      <div class="thumbnail"><img src="https://picsum.photos/seed/${u.handle}/400/225"></div>
+      <div class="video-info">
+        <img src="${u.img}">
+        <div class="video-details">
+          <h3>Video destacado de ${u.name} ${u.badge ? `<span class="badge badge-${u.badge}"></span>` : ''}</h3>
+          <p>${u.name} · ${Math.floor(Math.random()*900)+100}K vistas · hace ${Math.floor(Math.random()*7)+1} días</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  renderComments();
+}
+
+function renderShorts() {
+  const feed = document.getElementById('shortsFeed');
+  feed.innerHTML = [1,2,3].map(i => `
+    <div class="short-item">
+      <div style="color:#555;font-size:20px;">▶ Short Demo ${i}</div>
+      <div class="short-progress" style="width:${Math.random()*100}%"></div>
+      <div class="short-overlay">
+        <h3>@usuario_short_${i} <span class="badge badge-verified">✓</span></h3>
+        <p style="color:#ddd;font-size:13px;margin-top:5px;">Descripción del short #${i} #viral #slike</p>
+      </div>
+      <div class="short-actions">
+        <div class="short-action-btn">❤️</div>
+        <div style="font-size:12px;">12K</div>
+        <div class="short-action-btn">💬</div>
+        <div style="font-size:12px;">400</div>
+        <div class="short-action-btn">↗️</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderChannel() {
+  if(!db.currentUser) { alert("Inicia sesión para ver tu canal"); navTo('home'); return; }
+  document.getElementById('chanAvatar').src = db.currentUser.img;
+  document.getElementById('chanName').innerHTML = `${db.currentUser.name} ${db.currentUser.badge ? `<span class="badge badge-${db.currentUser.badge}"></span>` : ''}`;
+  document.getElementById('channelVideos').innerHTML = `<div class="video-card"><div class="thumbnail"><img src="https://picsum.photos/400/225"></div><div class="video-details" style="margin-top:10px;"><h3>Mi primer video subido</h3><p style="color:var(--text-sec);">100 vistas · hace 1 hora</p></div></div>`;
+}
+
+function renderComments() {
+  const list = document.getElementById('commentsList');
+  list.innerHTML = db.comments.map(c => `
+    <div class="comment-item">
+      <div class="comment-header">
+        <img src="${c.img}">
+        <div><b style="font-size:13px;">${c.user}</b> <span style="color:var(--text-sec);font-size:12px;">${c.time}</span></div>
+      </div>
+      <div class="comment-text">${c.text}</div>
+      <div class="comment-actions"><span>👍 24</span> <span>Responder</span></div>
+    </div>
+  `).join('');
+}
+
+function addComment() {
+  const inp = document.getElementById('commentInput');
+  if(!inp.value.trim() || !db.currentUser) return;
+  db.comments.unshift({ user: db.currentUser.name, img: db.currentUser.img, text: inp.value, time: "Ahora" });
+  saveDB();
+  inp.value = '';
+  renderComments();
+}
+
+/* ============================================================
+   STUDIO: VALIDACIÓN DE SHORTS (MÁX 6 MIN)
+   ============================================================ */
+function validateShort(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const url = URL.createObjectURL(file);
+  const vid = document.getElementById('shortVid');
+  vid.src = url;
+  document.getElementById('shortPreviewArea').classList.remove('hidden');
+  
+  vid.onloadedmetadata = () => {
+    const dur = vid.duration;
+    const min = Math.floor(dur/60);
+    const sec = Math.floor(dur%60);
+    const status = document.getElementById('shortStatus');
+    const btn = document.getElementById('btnPubShort');
+    
+    if(dur > 360) {
+      status.innerHTML = `<span style="color:var(--danger)">❌ Error: Dura ${min}:${sec}. Máximo permitido: 6:00</span>`;
+      btn.disabled = true;
+    } else {
+      status.innerHTML = `<span style="color:var(--success)">✅ Duración válida: ${min}:${sec}</span>`;
+      btn.disabled = false;
+    }
+  };
+}
+
+/* ============================================================
+   EN VIVO: CÁMARA Y PANTALLA
+   ============================================================ */
+let liveStream = null;
+let isLive = false;
+
+async function startCam() {
+  try {
+    liveStream = await navigator.mediaDevices.getUserMedia({video:true, audio:true});
+    document.getElementById('liveVid').srcObject = liveStream;
+  } catch(e) { alert("Permiso de cámara denegado"); }
+}
+
+async function startScreen() {
+  try {
+    liveStream = await navigator.mediaDevices.getDisplayMedia({video:true});
+    document.getElementById('liveVid').srcObject = liveStream;
+  } catch(e) { alert("Captura de pantalla cancelada"); }
+}
+
+function toggleLive() {
+  isLive = !isLive;
+  const btn = document.getElementById('btnGoLive');
+  const badge = document.getElementById('liveIndicator');
+  if(isLive) {
+    if(!liveStream) { alert("Primero selecciona Cámara o Pantalla"); isLive=false; return; }
+    btn.textContent = "⏹ DETENER";
+    btn.style.background = "#333";
+    badge.classList.remove('hidden');
+    simulateLiveChat();
+  } else {
+    btn.textContent = "🔴 INICIAR";
+    btn.style.background = "var(--danger)";
+    badge.classList.add('hidden');
+    if(liveStream) liveStream.getTracks().forEach(t=>t.stop());
+  }
+}
+
+function simulateLiveChat() {
+  if(!isLive) return;
+  const msgs = ["¡Qué crack!", "Saludos desde MX 🇲🇽", "Buena calidad 🔥", "¿Qué PC usas?"];
+  setInterval(() => {
+    if(!isLive) return;
+    const chat = document.getElementById('liveChat');
+    chat.innerHTML += `<p style="margin-top:5px;font-size:13px;"><b>User${Math.floor(Math.random()*99)}:</b> ${msgs[Math.floor(Math.random()*msgs.length)]}</p>`;
+    chat.scrollTop = chat.scrollHeight;
+  }, 3000);
+}
+
+/* ============================================================
+   ADMIN PANEL LOGIC
+   ============================================================ */
+function openAdminCheck() {
+  const email = prompt("Correo de Fundador:");
+  const pass = prompt("Contraseña:");
+  if(email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+    navTo('admin');
+  } else {
+    alert("❌ Acceso Denegado. Solo el fundador puede entrar.");
+  }
+}
+
+let currentAdminTarget = null;
+
+function adminSearchUser() {
+  const q = document.getElementById('adminSearch').value.toLowerCase();
+  const u = db.users.find(x => x.handle.includes(q) || x.name.toLowerCase().includes(q));
+  const res = document.getElementById('adminResult');
+  
+  if(!u) { alert("Usuario no encontrado"); res.classList.add('hidden'); return; }
+  currentAdminTarget = u;
+  
+  document.getElementById('admResImg').src = u.img;
+  document.getElementById('admResName').textContent = u.name;
+  document.getElementById('admResHandle').textContent = u.handle;
+  
+  const st = document.getElementById('admResStatus');
+  if(u.status === 'suspended') { st.textContent="SUSPENDIDO"; st.style.background="orange"; st.style.color="#000"; }
+  else if(u.status === 'banned') { st.textContent="BANEADO"; st.style.background="var(--danger)"; }
+  else { st.textContent="ACTIVO"; st.style.background="var(--success)"; }
+  
+  res.classList.remove('hidden');
+}
+
+function admAction(type) {
+  if(!currentAdminTarget) return;
+  if(type === 'suspend') {
+    const days = parseInt(document.getElementById('admDays').value) || 7;
+    currentAdminTarget.status = 'suspended';
+    currentAdminTarget.suspEnd = Date.now() + (days * 24 * 60 * 60 * 1000);
+    alert(`✅ ${currentAdminTarget.name} suspendido por ${days} días.`);
+  } else if(type === 'ban') {
+    currentAdminTarget.status = 'banned';
+    alert(`🚫 ${currentAdminTarget.name} baneado permanentemente.`);
+  } else if(type === 'unsuspend') {
+    currentAdminTarget.status = 'active';
+    currentAdminTarget.suspEnd = 0;
+    alert(`↩ Suspensión cancelada.`);
+  } else if(type === 'delete') {
+    if(confirm("¿Eliminar cuenta definitivamente?")) {
+      db.users = db.users.filter(x => x.handle !== currentAdminTarget.handle);
+      alert("🗑 Cuenta eliminada.");
+      document.getElementById('adminResult').classList.add('hidden');
+    }
+  }
+  saveDB();
+  adminSearchUser(); // Refresh UI
+}
+
+function adminBadgeSearch() {
+  const q = document.getElementById('badgeSearch').value.toLowerCase();
+  const u = db.users.find(x => x.handle.includes(q));
+  if(u) { currentAdminTarget = u; document.getElementById('badgeResult').classList.remove('hidden'); }
+  else alert("Canal no encontrado");
+}
+
+function setBadge(type) {
+  if(!currentAdminTarget) return;
+  currentAdminTarget.badge = type === 'none' ? '' : type;
+  saveDB();
+  alert(`Insignia actualizada para ${currentAdminTarget.name}`);
+}
+
+function sendGlobalMsg() {
+  const msg = document.getElementById('globalMsgInput').value;
+  if(!msg) return;
+  const notif = document.getElementById('globalNotif');
+  document.getElementById('notifImg').src = "https://i.pravatar.cc/100?img=33";
+  document.getElementById('notifName').textContent = "SlikeFounder";
+  document.getElementById('notifBadge').className = "badge badge-founder";
+  document.getElementById('notifBadge').textContent = "👑 FUNDADOR";
+  document.getElementById('notifText').textContent = msg;
+  
+  notif.classList.add('show');
+  document.getElementById('globalMsgInput').value = '';
+  setTimeout(() => notif.classList.remove('show'), 15000);
+}
+
+/* INIT */
+updateUIAuth();
+renderHome();
+</script>
+</body>
+</html>
